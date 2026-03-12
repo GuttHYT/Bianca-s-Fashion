@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loja da Bianca 💖 | Roupas Lindas</title>
+  <link rel="stylesheet" href="src/style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
+  </style>
+  <!-- Firebase SDK (copie do console ou use CDN modular) -->
+<script type="module">
+  // Importações necessárias do Firebase (versão modular atual ~v10+)
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { 
+    getAuth, 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    onAuthStateChanged, 
+    signOut 
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  // Sua configuração (colei exatamente o que você mandou)
+  const firebaseConfig = {
+    apiKey: "AIzaSyD95ZoNS_W_xk6KGMz3atH5HeUfsjgytQg",
+    authDomain: "coolgame-ba369.firebaseapp.com",
+    projectId: "coolgame-ba369",
+    storageBucket: "coolgame-ba369.firebasestorage.app",
+    messagingSenderId: "561227875741",
+    appId: "1:561227875741:web:8c9e37e5000dfa74c09b74",
+    measurementId: "G-RM75DS1B12"
+  };
+
+  // Inicializa o Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Função de criar conta (signup)
+  window.criarConta = function() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      alert("Preencha email e senha!");
+      return;
+    }
+
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        alert("Conta criada com sucesso! Bem-vinda(o), " + userCredential.user.email);
+        // Aqui você pode redirecionar ou mostrar a loja
+      })
+      .catch((error) => {
+        let msg = "Erro ao criar conta: ";
+        if (error.code === 'auth/email-already-in-use') msg += "Esse email já está em uso.";
+        else if (error.code === 'auth/weak-password') msg += "Senha muito fraca (use pelo menos 6 caracteres).";
+        else if (error.code === 'auth/invalid-email') msg += "Email inválido.";
+        else msg += error.message;
+        alert(msg);
+      });
+  };
+
+  // Função de entrar (login)
+  window.entrar = function() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      alert("Preencha email e senha!");
+      return;
+    }
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        alert("Logado com sucesso! Olá, " + userCredential.user.email);
+      })
+      .catch((error) => {
+        let msg = "Erro ao entrar: ";
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+          msg += "Email ou senha incorretos.";
+        } else {
+          msg += error.message;
+        }
+        alert(msg);
+      });
+  };
+
+  // Função de sair
+  window.sair = function() {
+    signOut(auth)
+      .then(() => {
+        alert("Você saiu da conta.");
+      })
+      .catch((error) => {
+        alert("Erro ao sair: " + error.message);
+      });
+  };
+
+  // Monitora o estado de autenticação (atualiza a tela automaticamente)
+  onAuthStateChanged(auth, (user) => {
+    const status = document.getElementById('auth-status');
+    const form = document.getElementById('auth-form');
+    
+    if (user) {
+      // Usuário logado
+      status.innerHTML = `
+        Bem-vinda(o), <strong>${user.email}</strong> 
+        <button onclick="sair()">Sair</button>
+      `;
+      if (form) form.style.display = 'none'; // Esconde formulário quando logado
+    } else {
+      // Usuário não logado
+      status.innerHTML = "Não está logado";
+      if (form) form.style.display = 'block'; // Mostra formulário
+    }
+  });
+</script>
+</head>
+<body>
+  <header>
+    <h1>Bianca's Fashion 💖</h1>
+    <div id="banner-ad"> <!-- Aqui vai o banner de anúncio depois -->
+      <p>[Espaço para Anúncio - Google AdSense]</p>
+    </div>
+    <div id="auth-status">Carregando status...</div>
+  </header>
+
+  <main>
+    <section id="auth-form">
+    <h2>Entrar / Criar conta</h2>
+    <input type="email" id="email" placeholder="Seu email" required>
+    <input type="password" id="password" placeholder="Senha (mín 6 caracteres)" required>
+    <button onclick="entrar()">Entrar</button>
+    <button onclick="criarConta()">Criar conta</button>
+    </section>
+
+    <div id="auth-status" style="text-align: center; margin: 20px; font-weight: bold;">
+    Carregando status...
+    </div>
+    <section id="produtos">
+      <h2>Em breve: Roupas incríveis!</h2>
+      <p>Estamos preparando tudo com carinho pra você 💕</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script> <!-- Pode deixar vazio por enquanto -->
+</body>
+</html>
+

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Finalizar Compra - Bianca's Fashion</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <h1>Seu Carrinho</h1>
+  <div id="resumo-carrinho"></div>
+  <h2>Total: R$ <span id="total">0.00</span></h2>
+
+  <h3>Escolha a forma de pagamento</h3>
+  <button onclick="pagarPaypal()">Pagar com PayPal</button>
+  <button onclick="gerarPix()">Pagar com Pix</button>
+  <button onclick="pagarCartao()">Cartão de Crédito</button>
+
+  <script type="module">
+    import { PAGAMENTOS } from '/src/pagamentos-config.js';
+
+    const carrinho = JSON.parse(localStorage.getItem('carrinho') || '[]');
+    let total = 0;
+
+    const resumo = document.getElementById('resumo-carrinho');
+    resumo.innerHTML = carrinho.map(item => `
+      <div>
+        <strong>${item.nome}</strong> × ${item.quantidade} = R$ ${(item.preco * item.quantidade).toFixed(2)}
+      </div>
+    `).join('');
+
+    total = carrinho.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
+    document.getElementById('total').textContent = total.toFixed(2);
+
+    window.pagarPaypal = function() {
+      if (total <= 0) return alert("Carrinho vazio!");
+      alert("Redirecionando para PayPal... (implementação real usa SDK)");
+      // Exemplo real: usar PayPal JS SDK aqui
+      // https://developer.paypal.com/sdk/js/reference/
+    };
+
+    window.gerarPix = function() {
+      alert(`Pix para: ${PAGAMENTOS.pix.chavePix}\nNome: ${PAGAMENTOS.pix.nomeRecebedor}\nValor: R$ ${total.toFixed(2)}`);
+      // Para QR real: use API Mercado Pago / Efí / AbacatePay
+    };
+
+    window.pagarCartao = function() {
+      alert("Redirecionando para pagamento com cartão...");
+      // Integração Stripe / Mercado Pago aqui
+    };
+  </script>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_CLIENT_ID"></script>
+
+</body>
+</html>
